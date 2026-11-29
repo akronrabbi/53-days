@@ -2,13 +2,13 @@ import {art} from './art.js';
 import {el,icon,progress,narration,pauseOverlay,storyText,hideVerdict} from './ui.js';
 import {clearChallenge,challenge} from './challenge.js';
 import {save,complete} from './save.js';
-import {sound,speak,quiet,silenceVoice,swellNiggun} from './audio.js';
+import {sound,speak,quiet,silenceVoice,playNiggun,stopNiggun,niggunDuration} from './audio.js';
 export const scenes=await Promise.all(Array.from({length:11},(_,i)=>import('./scenes/'+String(i+1).padStart(2,'0')+'.js').then(m=>m.default)));
 export let current=null;
 let index=0,onMenu,onFinish,advanceTimer;
 export function configure(menu,finish){onMenu=menu;onFinish=finish}
 function cancelAdvance(){clearTimeout(advanceTimer);advanceTimer=undefined}
-export function stop(){current=null;cancelAdvance();clearChallenge();hideVerdict();el('stage').classList.remove('golden-scene');silenceVoice();quiet(false);el('pause').hidden=true}
+export function stop(){current=null;cancelAdvance();clearChallenge();hideVerdict();el('stage').classList.remove('golden-scene');stopNiggun({resume:false});silenceVoice();quiet(false);el('pause').hidden=true}
 export function play(n){
  const scene=scenes[n-1];if(!scene||scene.comingSoon||n>save.unlockedScene)return;
  current=scene;index=0;el('stage').className='playing';el('pause').hidden=false;render();
@@ -22,8 +22,8 @@ function next(){
 }
 function armGolden(done){
  el('stage').classList.add('golden-scene');
- swellNiggun();
- let remain=4500,last=Date.now();
+ playNiggun();
+ let remain=niggunDuration*1000,last=Date.now();
  function tick(){
   if(!current)return;
   const now=Date.now();
@@ -35,7 +35,7 @@ function armGolden(done){
  advanceTimer=setTimeout(tick,50);
 }
 function render(){
- cancelAdvance();clearChallenge();hideVerdict();el('stage').classList.remove('golden-scene');
+ cancelAdvance();clearChallenge();hideVerdict();stopNiggun();el('stage').classList.remove('golden-scene');
  const step=current.steps[index];
  el('art').innerHTML=art(step.art,step.mode);
  if(step.banner){

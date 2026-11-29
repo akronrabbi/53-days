@@ -133,10 +133,10 @@ dialog{color:var(--ink);width:min(490px,92vw);max-height:86dvh;overflow:auto;ove
 @keyframes flashRed{from{opacity:1}to{opacity:0}}
 @keyframes flashGreen{from{opacity:1}to{opacity:0}}
 
-.golden-wash{opacity:0;animation:goldenFill 4.2s ease-out forwards}
+.golden-wash{opacity:0;animation:goldenFill 10s ease-out forwards}
 #stage.golden-scene #world::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
  background:radial-gradient(ellipse at 70% 18%,#ffe9a8f0,#ffd056bb 38%,#e8a83066 68%,#c9892040);
- opacity:0;animation:goldenFill 4.2s ease-out forwards}
+ opacity:0;animation:goldenFill 10s ease-out forwards}
 @keyframes goldenFill{0%{opacity:0}20%{opacity:.45}100%{opacity:1}}
 
 .hotspot,.drag-item,.drag-zone,.answers .btn,.stepper .btn,.placement .piece,.placement .destination{
