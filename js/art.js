@@ -161,7 +161,7 @@ function prison(mode){
   (['quiet','appear','visitors','disappear'].includes(mode)?holyVisitors(mode):
    mode==='tehillim'?at(393,360,.48,bookArt(true)):mode==='empty'?'':at(812,449,1.85,`<g class="${open?'visitor-enter':mode==='leaving'?'visitor-leave':''}">`+
    (mode.startsWith('official')?person(true).replace('#455b58','#785740'):person(true))+'</g>'))+
-  (mode==='golden'?'<rect class="gentle-light" width="1200" height="675" fill="url(#release-light)"/>':'');
+  (mode==='golden'?'<rect class="golden-wash" width="1200" height="675" fill="url(#release-light)"/>':'');
 }
 const roofs=['#944f3e','#637669','#9d6743','#516875','#83614f'];
 function street(celebrating,welcome){
@@ -205,5 +205,5 @@ export function art(kind='menu',mode=''){
  if(kind==='town')content+=at(295,436,.64,person(true))+at(321,438,.62,person(true));
  if(kind==='wagon')content+=wagon(mode);
  if(kind==='field' && mode)content+=at(942,394,.64,person());
- return `<svg class="landscape ${kind} ${mode}" viewBox="0 0 1200 675" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="visitor-light"><stop stop-color="#fff5cf" stop-opacity=".9"/><stop offset="1" stop-color="#ffedb3" stop-opacity="0"/></radialGradient><linearGradient id="release-light" x1="1" x2="0" y2=".7"><stop stop-color="#ffe08b" stop-opacity=".85"/><stop offset="1" stop-color="#ffd57b" stop-opacity=".22"/></linearGradient>${grad('riverSky','#243954','#8294a0')}${grad('river','#758f90','#304e60')}${grad('stone','#aca291','#cfc0a5')}${grad('sky','#81bfc1','#fff0bf')}${grad('field','#c1bf71','#e5c382')}<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".64" numOctaves="3" stitchTiles="stitch"/></filter></defs>${content}<rect class="twilight" width="1200" height="675" fill="#222e69"/>${mode==='night'?ellipse(787,83,24,24,'#fff4c8')+repeat(45,i=>ellipse(i*193%1200,i*61%180,1.7,1.7,'#fff4c8')):''}<rect width="1200" height="675" opacity=".055" filter="url(#grain)" style="mix-blend-mode:multiply"/></svg>`;
+ return `<svg class="landscape ${kind} ${mode}" viewBox="0 0 1200 675" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="visitor-light"><stop stop-color="#fff5cf" stop-opacity=".9"/><stop offset="1" stop-color="#ffedb3" stop-opacity="0"/></radialGradient><radialGradient id="release-light" cx=".72" cy=".18" r="1.05"><stop stop-color="#fff4b8" stop-opacity=".95"/><stop offset=".4" stop-color="#ffd056" stop-opacity=".72"/><stop offset="1" stop-color="#c98920" stop-opacity=".12"/></radialGradient>${grad('riverSky','#243954','#8294a0')}${grad('river','#758f90','#304e60')}${grad('stone','#aca291','#cfc0a5')}${grad('sky','#81bfc1','#fff0bf')}${grad('field','#c1bf71','#e5c382')}<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".64" numOctaves="3" stitchTiles="stitch"/></filter></defs>${content}<rect class="twilight" width="1200" height="675" fill="#222e69"/>${mode==='night'?ellipse(787,83,24,24,'#fff4c8')+repeat(45,i=>ellipse(i*193%1200,i*61%180,1.7,1.7,'#fff4c8')):''}<rect width="1200" height="675" opacity=".055" filter="url(#grain)" style="mix-blend-mode:multiply"/></svg>`;
 }

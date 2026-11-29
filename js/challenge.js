@@ -1,9 +1,29 @@
-import {el,storyText} from './ui.js';
+import {el,storyText,afterCorrect,reject} from './ui.js';
 const handlers=new Map();
 export function registerChallenge(type,handler){handlers.set(type,handler)} // Extension point for drag and stepper.
+const cues={
+ tap:'Tap one of the glowing spots.',
+ choice:'Tap one of the glowing spots.',
+ quiz:'Choose an answer.',
+ buttons:'Choose an answer.',
+ stepper:'Use the buttons to change the moon.',
+ coins:'Tap 3 coins into the Tzedakah box.',
+ order:'Put the words in order, starting on the right.',
+ collect:'Tap each house to light its windows.'
+};
+function instruct(task,fallback){
+ const hint=el('hint');
+ if(hint)hint.textContent=task.prompt||fallback||cues[task.type]||'';
+}
+function finish(success){
+ let locked=false;
+ return ()=>{if(locked)return;locked=true;afterCorrect(success)};
+}
 function hotspots(task,success){
  const world=el('world');world.classList.add('interactive');
- function choose(id){if(id===task.answer){success();return}el('hint').textContent=task.hint||'Try again. Look for another place.'}
+ const done=finish(success);
+ instruct(task,cues[task.type]);
+ function choose(id){if(id===task.answer){done();return}reject(task.hint||'Try again. Look for another place.')}
  world.onclick=e=>choose(e.target.closest('[data-target]')?.dataset.target);
  for(const [id,label,x,y,w,h] of task.targets){
   const b=document.createElement('button');b.className='hotspot';b.dataset.target=id;b.setAttribute('aria-label',label);b.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;world.append(b);
@@ -19,11 +39,13 @@ function control(id,label,action){
 }
 function answers(task,success){
  const group=document.createElement('div');group.className='answers '+task.type;
+ const done=finish(success);
+ instruct(task,cues[task.type]);
  for(const entry of task.choices){
   const [id,label]=Array.isArray(entry)?entry:[entry.id,entry.label];
   group.append(control(id,label,()=>{
-   if(id===task.answer)success();
-   else el('hint').textContent=task.hint||'Try again. Choose another answer.';
+   if(id===task.answer)done();
+   else reject(task.hint||'Try again. Choose another answer.');
   }));
  }
  el('hint').before(group);
@@ -34,12 +56,13 @@ registerChallenge('stepper',(task,success)=>{
  const group=document.createElement('div');group.className='stepper';group.setAttribute('role','group');
  group.setAttribute('aria-label','Adjust the moon');
  let value=task.value;
+ const done=finish(success);
  const minus=control('minus','−',()=>adjust(-1)),plus=control('plus','+',()=>adjust(1));
  minus.setAttribute('aria-label','Decrease moon phase');plus.setAttribute('aria-label','Increase moon phase');
  function paint(){task.update(value);minus.disabled=value<=task.min;plus.disabled=value>=task.max}
  function adjust(direction){
   value=Math.min(task.max,Math.max(task.min,value+direction*(task.step||1)));
-  paint();if(value===task.target)success();
+  paint();if(value===task.target)done();
  }
  group.append(minus,plus);el('world').append(group);paint();
 });
@@ -51,6 +74,7 @@ const dragIcons={
 };
 registerChallenge('drag',(task,success)=>{
  const world=el('world'),writing=task.source==='quill';
+ const done=finish(success);
  const target=document.createElement(writing?'div':'button');
  target.className='drag-zone '+task.target;target.dataset.target=task.target;
  if(writing){
@@ -76,7 +100,7 @@ registerChallenge('drag',(task,success)=>{
    stroke=document.createElementNS(svgNS,'polyline');target.querySelector('g').append(stroke);
   }else distance+=Math.hypot(point[0]-previous[0],point[1]-previous[1]);
   stroke.setAttribute('points',((stroke.getAttribute('points')||'')+' '+point.join(',')).trim());
-  previous=point;if(distance>=90)success();
+  previous=point;if(distance>=90)done();
  }
  item.addEventListener('pointerdown',e=>{
   if(pointer!==null||e.button!==0)return;
@@ -92,8 +116,8 @@ registerChallenge('drag',(task,success)=>{
   if(e.pointerId!==pointer)return;
   reset();if(writing||el('dialog').open)return;
   const rect=target.getBoundingClientRect();
-  if(e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom)success();
-  else el('hint').textContent='Try again. Bring the paper to the officer.';
+  if(e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom)done();
+  else reject('Try again. Bring the paper to the officer.');
  },options);
  item.addEventListener('lostpointercapture',reset,options);
  // Keyboard users can make pen strokes or select the roll and its recipient.
@@ -103,12 +127,12 @@ registerChallenge('drag',(task,success)=>{
   const rect=target.getBoundingClientRect(),y=rect.top+rect.height*(.23+distance/210);
   previous=null;trace(rect.left+.75*rect.width,y);trace(rect.left+.36*rect.width,y+2);
  },options);
- if(!writing)target.addEventListener('click',()=>{if(selected)success()},options);
+ if(!writing)target.addEventListener('click',()=>{if(selected)done()},options);
 });
 export function clearChallenge(){
  listeners?.abort();listeners=undefined;
  const world=el('world');world.onclick=null;world.classList.remove('interactive');world.replaceChildren();
- el('screen').querySelector('.answers')?.remove();
+ el('screen').querySelectorAll('.answers,.placement').forEach(node=>node.remove());
 }
 
 // Both missions accept a pointer drag or two button activations (select, place).
@@ -119,29 +143,66 @@ function placement(task,success){
  tray.className='placement-row';slots.className='placement-row';
  if(!coins){tray.dir='rtl';slots.dir='rtl'}
  board.append(tray,slots);el('hint').before(board);
+ instruct(task,cues[task.type]);
  const pieces=coins?[['coin1','1'],['coin2','2'],['coin3','3']]:task.words;
- let selected=null,placed=0;
+ let selected=null,placed=0,busy=false;
+ const done=finish(success);
  function select(piece){
   selected?.setAttribute('aria-pressed','false');selected=piece;
   piece.setAttribute('aria-pressed','true');
  }
+ function paintBox(){
+  const slot=slots.firstChild;
+  const count=slot.querySelector('.pushka-count');
+  if(count)count.textContent=placed+' / 3';
+  slot.setAttribute('aria-label','Tzedakah box, '+placed+' of 3 coins');
+ }
+ function dropIntoSlot(piece,slot,after){
+  const from=piece.getBoundingClientRect();
+  const hole=slot.querySelector('.pushka-slot')||slot;
+  const to=hole.getBoundingClientRect();
+  const fly=piece.cloneNode(true);
+  fly.classList.add('coin-flight');
+  fly.style.cssText='position:fixed;left:'+from.left+'px;top:'+from.top+'px;width:'+from.width+'px;height:'+from.height+'px;margin:0;z-index:30;pointer-events:none;transition:transform .45s ease-in,opacity .12s .34s';
+  document.body.append(fly);
+  piece.style.visibility='hidden';
+  requestAnimationFrame(()=>{
+   const dx=to.left+to.width/2-from.left-from.width/2;
+   const dy=to.top+to.height/2-from.top-from.height/2;
+   fly.style.transform='translate('+dx+'px,'+dy+'px) scale(.35)';
+   fly.style.opacity='0';
+  });
+  setTimeout(()=>{fly.remove();after()},480);
+ }
  function place(slot){
-  if(el('dialog').open)return;
+  if(el('dialog').open||busy)return;
   if(!selected||!slot||(!coins&&slot.dataset.word!==selected.dataset.target)){
-   el('hint').textContent=coins?'Try again. Bring a coin to the tzedakah box.':'Try again. Choose a word and its place in the verse.';
+   reject(coins?'Try again. Bring a coin to the tzedakah box.':'Try again. Choose a word and its place in the verse.');
+   return;
+  }
+  const piece=selected;selected=null;piece.setAttribute('aria-pressed','false');piece.disabled=true;
+  if(coins){
+   busy=true;
+   dropIntoSlot(piece,slot,()=>{
+    placed++;paintBox();el('hint').textContent='';busy=false;
+    if(placed===pieces.length)done();
+   });
    return;
   }
   placed++;
-  if(coins)slot.textContent='Tzedakah box · '+placed+' / 3';
-  else {slot.replaceChildren(storyText(selected.textContent));slot.disabled=true}
-  selected.disabled=true;selected.style.visibility='hidden';selected=null;
+  slot.replaceChildren(storyText(piece.textContent));slot.disabled=true;
+  piece.style.visibility='hidden';
   el('hint').textContent='';
-  if(placed===pieces.length)success();
+  if(placed===pieces.length)done();
  }
  for(const [i,word] of (coins?['tzedakah']:task.order).entries()){
-  const slot=control(coins?'tzedakah':'slot-'+(i+1),coins?'Tzedakah box · 0 / 3':String(i+1),()=>place(slot));
+  const slot=control(coins?'tzedakah':'slot-'+(i+1),coins?'':' '+String(i+1),()=>place(slot));
   slot.classList.add('destination');
-  if(!coins){slot.dataset.word=word;slot.setAttribute('aria-label','Word position '+(i+1))}
+  if(coins){
+   slot.classList.add('pushka-btn');
+   slot.setAttribute('aria-label','Tzedakah box, 0 of 3 coins');
+   slot.innerHTML='<span class="pushka" aria-hidden="true"><span class="pushka-handle"></span><span class="pushka-lid"><i class="pushka-slot"></i></span><span class="pushka-body"><span class="pushka-label">Tzedakah</span><span class="pushka-he" lang="he" dir="rtl">צדקה</span><span class="pushka-count">0 / 3</span></span></span>';
+  }else{slot.dataset.word=word;slot.setAttribute('aria-label','Word position '+(i+1))}
   slots.append(slot);
  }
  for(const [id,label] of pieces){
@@ -181,8 +242,13 @@ registerChallenge('order',placement);
 registerChallenge('collect',(task,success)=>{
  const world=el('world'),hint=el('hint');
  world.classList.add('interactive');
+ instruct(task,cues.collect);
+ const done=finish(()=>{
+  const next=control('all-lit','Continue',success);next.classList.add('next');hint.after(next);
+  world.onclick=null;
+ });
  world.onclick=event=>{
-  if(!event.target.closest('.hotspot'))hint.textContent='Try again. Tap a house to light its windows.';
+  if(!event.target.closest('.hotspot'))reject('Try again. Tap a house to light its windows.');
  };
  let count=0;
  task.teachings.forEach((teaching,i)=>{
@@ -193,10 +259,7 @@ registerChallenge('collect',(task,success)=>{
    house.classList.add('lit');b.setAttribute('aria-pressed','true');count++;
    el('art').querySelector('.village-dusk').setAttribute('opacity',.63-.55*count/task.teachings.length);
    hint.textContent=teaching+' ('+count+' / '+task.teachings.length+')';
-   if(count===task.teachings.length){
-    const next=control('all-lit','Continue',success);next.classList.add('next');hint.after(next);
-    world.onclick=null;
-   }
+   if(count===task.teachings.length)done();
   });
   b.className='hotspot';b.setAttribute('aria-label','Light house '+(i+1));b.setAttribute('aria-pressed','false');
   b.style.cssText=`left:${(32+i%5*230)/12}%;top:${(92+Math.floor(i/5)*167)/6.75}%;width:17%;height:23%`;

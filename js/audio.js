@@ -105,13 +105,23 @@ export function sound(name){
  case 'cheer':for(const [i,hz] of [330,415,494,660].entries())fx(hz,.28,.045,'triangle',i*.09,hz*1.1);break;
  case 'door':fx(190,.36,.06,'sawtooth',0,96);break;
  case 'chime':fx(523,.48);fx(784,.59,.07,'sine',.13);break;
- default:fx(420,.085,.045,'sine',0,540);
+case 'buzz':fx(180,.16,.11,'square',0,90);fx(110,.2,.09,'sawtooth',.04,70);break;
+case 'correct':fx(523,.16,.06,'sine',0,523);fx(659,.18,.07,'sine',.1,659);fx(784,.22,.08,'sine',.2,784);fx(1047,.32,.07,'triangle',.3,1047);break;
+default:fx(420,.085,.045,'sine',0,540);
  }
 }
 
 function playVoice(){
  if(voiceLine&&save.settings.voice&&!paused&&!document.hidden)
   voice.play().then(()=>{voicePrimed=true}).catch(()=>{});
+}
+
+export function swellNiggun(){
+ sync();
+ if(!wantMusic()||!ctx)return;
+ if(ctx.state!=='running')ctx.resume().catch(()=>{});
+ const phrase=[62,69,66,64,67,69,71,66,64,67,64,62];
+ phrase.forEach((n,i)=>tone(musicNodes,440*2**((n-69)/12),.5,.07,'triangle',i*.42));
 }
 
 export function quiet(value){

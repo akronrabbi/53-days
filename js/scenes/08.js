@@ -5,5 +5,5 @@ export default {id:8, title:'The Alter Rebbe Is Freed', steps:[
   ['word-nafshi','נפשי'], ['word-pada','פדה'], ['word-beshalom','בשלום']
  ], order:['word-pada','word-beshalom','word-nafshi']}},
  {art:'prison', mode:'freed', sfx:'door', speaker:'Officer', bubble:{x:68,y:43}, dialogue:'You are free!'},
- {art:'prison', mode:'golden', sfx:'cheer', narration:'The niggun Padah Veshalom begins playing. A golden light fills the room.', next:'The Wrong House'}
+ {art:'prison', mode:'golden', effect:'golden'}
 ]};

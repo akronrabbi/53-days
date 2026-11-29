@@ -1,3 +1,4 @@
+import {sound} from './audio.js';
 const shapes={
  book:'<path d="M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2Zm0 0v15"/>',
  sound:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/>',
@@ -39,11 +40,12 @@ export function narration(step,next){
   el('screen').replaceChildren(layer,button('Continue',next,'arrow','dialogue-next'));
   return;
  }
+ if(!step.narration&&!step.challenge){el('screen').replaceChildren();return}
  const panel=document.createElement('article');panel.className='narration';
  const label=document.createElement('strong');label.innerHTML=icon(step.challenge?'map':'book')+(step.challenge?'Your challenge':'Story');
  const p=document.createElement('p');p.append(storyText(step.narration));panel.append(label,p);
  if(step.challenge){const hint=document.createElement('small');hint.id='hint';hint.setAttribute('role','status');panel.append(hint);}
- else panel.append(button(step.next||'Continue',next,'arrow','next'));
+ else panel.append(button('Continue',next,'arrow','next'));
  el('screen').replaceChildren(panel);
 }
 export function modal(title,fill,onClose){
@@ -54,3 +56,26 @@ export function modal(title,fill,onClose){
 export function pauseOverlay(resume,restart,leave){
  modal('Adventure paused',body=>body.append(button('Resume',()=>el('dialog').close(),'play','primary'),button('Restart scene',restart,'resume'),button('Return to menu',leave,'book')),resume);
 }
+
+
+export function verdict(ok){
+ const stage=el('stage');
+ stage.classList.remove('verdict-good','verdict-bad');
+ void stage.offsetWidth;
+ stage.classList.add(ok?'verdict-good':'verdict-bad');
+ sound(ok?'correct':'buzz');
+ let mark=el('verdict');
+ if(!mark){mark=document.createElement('div');mark.id='verdict';mark.setAttribute('aria-live','polite');stage.append(mark)}
+ mark.className=ok?'is-correct':'is-wrong';
+ mark.innerHTML=ok
+  ?'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#ffffff" stroke="#1f7a32" stroke-width="8"/><path d="M30 62l22 24 40-48" fill="none" stroke="#1f7a32" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only">Correct!</span>'
+  :'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#ffffff" stroke="#b71c14" stroke-width="8"/><path d="M36 36l48 48M84 36L36 84" fill="none" stroke="#b71c14" stroke-width="14" stroke-linecap="round"/></svg><span class="sr-only">Try again</span>';
+ mark.hidden=false;
+ clearTimeout(mark._hide);
+ mark._hide=setTimeout(()=>{mark.hidden=true;stage.classList.remove('verdict-good','verdict-bad')},ok?900:700);
+}
+export function afterCorrect(done){verdict(true);setTimeout(done,800)}
+export function reject(message){verdict(false);const hint=el('hint');if(hint&&message)hint.textContent=message}
+export function hideVerdict(){const mark=el('verdict');if(mark){clearTimeout(mark._hide);mark.hidden=true}el('stage')?.classList.remove('verdict-good','verdict-bad')}
+
+

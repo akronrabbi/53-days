@@ -119,3 +119,60 @@ dialog{color:var(--ink);width:min(490px,92vw);max-height:86dvh;overflow:auto;ove
  body:has(#certificate) :is(header,footer,#journey,dialog),.award :is(#world,#art,#tag,#pause,nav,small){display:none!important}
  #certificate{width:100%;height:auto;max-height:94vh;outline:none;break-inside:avoid;print-color-adjust:exact}
 }
+
+/* v7: verdict, pushka, golden light, equal target glow */
+#verdict{position:absolute;inset:0;display:grid;place-items:start center;padding-top:8%;pointer-events:none;z-index:40}
+#verdict[hidden]{display:none!important}
+#verdict svg{width:min(52%,280px);height:auto;filter:drop-shadow(0 8px 20px #0008);animation:verdictPop .35s ease-out}
+@keyframes verdictPop{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+#stage.verdict-bad{animation:shake .45s ease-in-out}
+@keyframes shake{10%,90%{transform:translateX(-3px)}20%,80%{transform:translateX(6px)}30%,50%,70%{transform:translateX(-9px)}40%,60%{transform:translateX(9px)}}
+#stage.verdict-bad::after,#stage.verdict-good::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:11}
+#stage.verdict-bad::after{background:#c4302868;animation:flashRed .45s ease-out}
+#stage.verdict-good::after{background:#2f7a3e22;animation:flashGreen .5s ease-out}
+@keyframes flashRed{from{opacity:1}to{opacity:0}}
+@keyframes flashGreen{from{opacity:1}to{opacity:0}}
+
+.golden-wash{opacity:0;animation:goldenFill 4.2s ease-out forwards}
+#stage.golden-scene #world::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;
+ background:radial-gradient(ellipse at 70% 18%,#ffe9a8f0,#ffd056bb 38%,#e8a83066 68%,#c9892040);
+ opacity:0;animation:goldenFill 4.2s ease-out forwards}
+@keyframes goldenFill{0%{opacity:0}20%{opacity:.45}100%{opacity:1}}
+
+.hotspot,.drag-item,.drag-zone,.answers .btn,.stepper .btn,.placement .piece,.placement .destination{
+ box-shadow:0 0 12px 3px #f5c44a88,0 0 0 4px #ffe9a455;
+ animation:targetPulse 1.55s ease-in-out infinite;
+}
+.answers .btn,.stepper .btn,.placement .piece,.placement .destination:not(.pushka-btn){outline:3px solid #ffe08acc}
+.hotspot{background:#fff1b418;outline:3px solid #ffe08acc}
+.hotspot::after{
+ content:"";position:absolute;right:8%;top:8%;width:26px;height:26px;min-width:22px;min-height:22px;
+ pointer-events:none;border-radius:50%;background:#fff8e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23543e24' d='M10.2 21c-1.2 0-1.9-.8-1.9-1.8V11L5.4 14.2a1.6 1.6 0 0 1-2.3-2.3L10.2 4l.6-.2h1.8c1 0 1.8.8 1.8 1.8v5.2l3.7-.6c1.2-.1 2.2.9 2 2.1l-.8 6.2c-.2 1.3-1.3 2.3-2.6 2.3h-6.5z'/%3E%3C/svg%3E") center/70% no-repeat;
+ box-shadow:0 1px 4px #0004;animation:tapHand 1.15s ease-in-out infinite;
+}
+@keyframes targetPulse{
+ 0%,100%{box-shadow:0 0 10px 3px #f5c44a80,0 0 0 3px #ffe9a450}
+ 50%{box-shadow:0 0 20px 7px #ffe08acc,0 0 0 7px #ffe9a470}
+}
+@keyframes tapHand{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+.coins .destination.pushka-btn{
+ padding:6px 8px 4px;border:0;background:transparent;box-shadow:0 0 12px 3px #f5c44a88,0 0 0 4px #ffe9a455;
+ min-width:8rem;min-height:0;color:inherit;border-top:0;
+}
+.pushka{display:flex;flex-direction:column;align-items:center;width:7.4rem;filter:drop-shadow(0 4px 0 #0f274466)}
+.pushka-handle{width:18px;height:10px;border:3px solid #5b6d82;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;margin-bottom:-2px}
+.pushka-lid{width:84%;height:16px;background:linear-gradient(#e8eef5,#8ea0b8);border:2px solid #5b6d82;border-radius:6px 6px 2px 2px;display:grid;place-items:center;z-index:1;position:relative}
+.pushka-slot{display:block;width:58%;height:6px;background:#1f2a36;border-radius:3px;box-shadow:inset 0 1px 0 #fff5,0 0 0 1px #9aa8b8}
+.pushka-body{width:100%;min-height:5.6rem;background:linear-gradient(#24599a,#173e72);border:3px solid #16365f;border-radius:0 0 12px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 6px 8px;gap:2px;position:relative;overflow:hidden}
+.pushka-body::before{content:"";position:absolute;left:0;right:0;top:22%;height:46%;background:#f4f7fb;border-top:2px solid #d5deea;border-bottom:2px solid #d5deea}
+.pushka-label{position:relative;font:800 15px/1 Georgia,serif;color:#16365f;letter-spacing:.03em}
+.pushka-he{position:relative;font:700 16px/1.15 "Times New Roman",serif;color:#1d4e89}
+.pushka-count{position:relative;margin-top:6px;font:700 12px/1 Georgia,serif;color:#f4f7fb;background:#16365f;border-radius:99px;padding:3px 8px}
+.coin-flight{pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+ .hotspot,.drag-item,.drag-zone,.answers .btn,.stepper .btn,.placement .piece,.placement .destination{animation:none;box-shadow:0 0 12px 4px #f5c44a99,0 0 0 4px #ffe9a480}
+ .hotspot::after,#verdict svg,.golden-wash,#stage.golden-scene #world::after{animation:none}
+ .golden-wash,#stage.golden-scene #world::after{opacity:1}
+}

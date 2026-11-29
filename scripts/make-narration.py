@@ -38,6 +38,7 @@ def scene_lines():
       if (!scene?.steps) continue;
       scene.steps.forEach((step, index) => {
         const words = [step.narration, step.dialogue].filter(x => typeof x === 'string' && x.trim());
+        if (words.length === 0) return;
         if (words.length !== 1) throw Error(file + ' invalid line ' + (index + 1));
         lines.push([scene.id, index + 1, words[0]]);
       });

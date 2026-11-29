@@ -28,7 +28,7 @@ function certificate(name){
    <path d="M231 435h738" stroke="#bd9b61" stroke-width="2"/>
    <g lang="he" direction="rtl" font-family="serif"><text x="600" y="500" font-size="43">י״ט כסלו - ראש השנה לחסידות</text>
    <text x="600" y="553" font-size="38">יפוצו מעינותיך חוצה</text></g>
-   <text x="600" y="611" font-size="23" fill="#695b45">Original game concept by Levik</text>
+   <text x="600" y="611" font-size="23" fill="#695b45">Original game concept by Levik Sasonkin</text>
   </g></svg>`;
  const svg=paper.firstElementChild;
  svg.querySelector('#recipient').textContent=name;
