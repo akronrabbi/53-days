@@ -1,15 +1,17 @@
-#!/usr/bin/env python3
-"""Generate Scenes 1 and 2 narration with local Node.js, Piper and ffmpeg."""
+#!/workspace/53days/tools/tts-venv/bin/python
+"""Generate Scenes 1 and 2 narration with Kokoro and ffmpeg."""
 import argparse
 import json
-import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 
 SITE = Path(__file__).resolve().parents[1]
-TOOLS = SITE.parent / "tools"
+# The legacy Piper voice and respelling map remain available as a manual fallback.
+SAMPLE_RATE = 24000
+DIPHTHONGS = {"ɔɪ": "Y", "eɪ": "A", "aɪ": "I", "oʊ": "O", "aʊ": "W"}
+CONSONANTS = str.maketrans({"χ": "h", "x": "h", "r": "ɹ", "g": "ɡ"})
 
 
 def scene_lines():
@@ -34,17 +36,35 @@ def scene_lines():
 
 
 def pronunciation(mapping):
+    from misaki.en import US_VOCAB
+
+    overrides = {}
+    for phrase, ipa in mapping.items():
+        for original, phoneme in DIPHTHONGS.items():
+            ipa = ipa.replace(original, phoneme)
+        ipa = ipa.translate(CONSONANTS)
+        unsupported = set(ipa) - US_VOCAB - {" "}
+        if unsupported or not ipa.strip():
+            raise ValueError(f"Invalid US phonemes for {phrase!r}: {ipa!r}")
+        overrides[phrase.casefold()] = ipa
+
+    if not overrides:
+        return lambda line: line
     phrases = sorted(mapping, key=len, reverse=True)
     pattern = re.compile(r"\b(?:" + "|".join(map(re.escape, phrases)) + r")\b", re.I)
-    replacements = {key.casefold(): value for key, value in mapping.items()}
-    return lambda line: pattern.sub(lambda m: replacements[m[0].casefold()], line)
+
+    def replace(match):
+        phrase = match[0]
+        return f"[{phrase}](/{overrides[phrase.casefold()]}/)"
+
+    return lambda line: pattern.sub(replace, line)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--piper", default=str(TOOLS / "piper-venv/bin/piper"))
-    parser.add_argument("--model", type=Path, default=TOOLS / "piper-voices/en_US-ryan-high.onnx")
-    parser.add_argument("--map", type=Path, default=SITE / "narration-pronounce.json")
+    parser.add_argument("--voice", default="am_adam")
+    parser.add_argument("--device", default="cpu")
+    parser.add_argument("--map", type=Path, default=SITE / "narration-ipa.json")
     parser.add_argument("--out-dir", type=Path, default=SITE / "audio/narration")
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--bitrate", default="48k")
@@ -54,19 +74,24 @@ def main():
         parser.error("--out-dir must be inside the site")
     lines = scene_lines()
     pronounce = pronunciation(json.loads(args.map.read_text(encoding="utf-8")))
+    from kokoro import KPipeline
+    import numpy as np
+
+    pipeline = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M", device=args.device)
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as temp:
         work = Path(temp)
-        env = dict(os.environ, TMPDIR=temp, PYTHONDONTWRITEBYTECODE="1", XDG_CACHE_HOME=temp)
         for scene, number, line in lines:
             dest = out / f"s{scene:02}-line{number:02}.mp3"
-            wav = work / "line.wav"
-            subprocess.run([args.piper, "--model", args.model, "--output_file", wav],
-                           input=pronounce(line) + "\n", encoding="utf-8", check=True, env=env)
+            chunks = [audio for _, _, audio in pipeline(pronounce(line), voice=args.voice)]
+            if not chunks:
+                raise ValueError(f"No audio generated for {dest.name}")
+            pcm = np.concatenate(chunks).astype("<f4", copy=False)
             mp3 = work / "line.mp3"
-            subprocess.run([args.ffmpeg, "-nostdin", "-loglevel", "error", "-y", "-i", wav,
+            subprocess.run([args.ffmpeg, "-nostdin", "-loglevel", "error", "-y",
+                            "-f", "f32le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "pipe:0",
                             "-ac", "1", "-codec:a", "libmp3lame", "-b:a", args.bitrate, mp3],
-                           check=True, env=env)
+                           input=pcm.tobytes(), check=True)
             mp3.replace(dest)
             print(dest, flush=True)
 
