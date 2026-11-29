@@ -20,9 +20,19 @@ export function progress(completed,current){
  el('steps').innerHTML=Array.from({length:11},(_,i)=>`<span aria-label="Chapter ${i+1}${completed.includes(i+1)?', complete':''}" class="${completed.includes(i+1)?'done':i+1===current?'current':''}">${completed.includes(i+1)?icon('check'):i+1}</span>`).join('');
 }
 export function narration(step,next){
- const panel=document.createElement('article');panel.className='narration'+(step.speech?' speech':'');
- const label=document.createElement('strong');label.innerHTML=icon(step.challenge?'map':'book')+(step.speech?'Alter Rebbe':step.challenge?'Your challenge':'Story');
- const p=document.createElement('p');p.textContent=step.text;panel.append(label,p);
+ if(step.dialogue){
+  const layer=document.createElement('div');layer.className='dialogue-layer';
+  const bubble=document.createElement('p');bubble.className='dialogue-bubble';
+  layer.style.setProperty('--speaker-x',step.bubble.x+'%');
+  layer.style.setProperty('--speaker-y',step.bubble.y+'%');
+  const speaker=document.createElement('span');speaker.className='sr-only';speaker.textContent=step.speaker+' says, ';
+  bubble.append(speaker,step.dialogue);layer.append(bubble);
+  el('screen').replaceChildren(layer,button('Continue',next,'arrow','dialogue-next'));
+  return;
+ }
+ const panel=document.createElement('article');panel.className='narration';
+ const label=document.createElement('strong');label.innerHTML=icon(step.challenge?'map':'book')+(step.challenge?'Your challenge':'Story');
+ const p=document.createElement('p');p.textContent=step.narration;panel.append(label,p);
  if(step.challenge){const hint=document.createElement('small');hint.id='hint';hint.setAttribute('role','status');panel.append(hint);}
  else panel.append(button(step.next||'Continue',next,'arrow','next'));
  el('screen').replaceChildren(panel);

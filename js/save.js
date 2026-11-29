@@ -1,5 +1,5 @@
-const key='53-days-adventure-v1';
-const defaults=()=>({unlockedScene:1,completedScenes:[],settings:{music:true,sfx:true,voice:false},playerName:''});
+const key='53-days-adventure-v2';
+const defaults=()=>({unlockedScene:1,completedScenes:[],settings:{music:true,sfx:true,voice:true},playerName:''});
 export const save=defaults();
 try{
  const data=JSON.parse(localStorage.getItem(key));

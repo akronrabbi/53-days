@@ -61,8 +61,14 @@ function sceneBase(town){
 }
 function wheel(){return ellipse(0,0,23,23,'#403a31')+ellipse(0,0,18,18,'#c99d65')+repeat(8,i=>`<path d="M0 0v-19" stroke="#574335" stroke-width="3" transform="rotate(${i*45})"/>`)+ellipse(0,0,5,5,'#635140');}
 function horse(c){return path('M-50 -58q20 -13 49 -7l18 -25 8 -14 1 13 8 -9 -1 12 13 16 -1 8 -10 1 -14 -9 -9 30 -3 36 -7 6 -2 -4 6 -38 -17 3 -24 -2 -9 17 -3 20 -8 3 2 -26 5 -22 -5 -8q-12 1 -15 23 -7 -15 1 -30z',c)+line('M17 -84q12 4 20 13M10 -70l-11 14 -8 -8','#ccb080',3)+ellipse(30,-80,1.6,1.7,'#2c302b');}
+function cabinPassenger(){
+ // Backlit hat and coat seen from behind, framed by the cabin window.
+ return at(1,-114,1,path('M0 0h42v47H0z','#d0b686')+
+  path('M3 47q1 -17 12 -20 -4 -3 -4 -11h19q0 8 -4 11 11 3 13 20z','#393a33')+
+  path('M7 16l4 -3 2 -10h15l2 10 5 3v2H7z','#2d302c'));
+}
 function wagon(mode){
- return at(297,403,1.38,`<g class="${mode==='travel'?'travel':''}">`+at(314,-10,.92,horse(mode==='fresh'?'#8c7763':'#706050'))+at(280,0,1,`<g class="${mode==='fallen'?'fallen':''}">${horse(mode==='fresh'?'#ae8158':'#8b5c3c')}</g>`)+line('M146 -28l101 -20M149 -62q42 18 148 -21','#64503b',3)+path('M-13 -51l9 14h152l18 -25 -9 -6 -16 17z','#755838')+path('M-9 -123q53 -15 115 -2l-6 78H-4z','#353d3c')+path('M-14 -126q40 -20 126 -4v10H-14z','#242e2d')+path('M1 -114h42v56H1zM52 -114h40v56H52z','none','stroke="#657069" stroke-width="2"')+at(131,-69,.51,person(true))+path('M107 -71h36v7h-36z','#523d32')+at(13,-22,1,`<g class="${mode==='broken'?'broken':''}">${wheel()}</g>`)+at(122,-21,.9,wheel())+'</g>');
+ return at(297,403,1.38,`<g class="${mode==='travel'?'travel':''}">`+at(314,-10,.92,horse(mode==='fresh'?'#8c7763':'#706050'))+at(280,0,1,`<g class="${mode==='fallen'?'fallen':''}">${horse(mode==='fresh'?'#ae8158':'#8b5c3c')}</g>`)+line('M146 -28l101 -20M149 -62q42 18 148 -21','#64503b',3)+path('M-13 -51l9 14h152l18 -25 -9 -6 -16 17z','#755838')+path('M-9 -123q53 -15 115 -2l-6 78H-4z','#353d3c')+path('M-14 -126q40 -20 126 -4v10H-14z','#242e2d')+path('M1 -114h42v56H1zM52 -114h40v56H52z','none','stroke="#657069" stroke-width="2"')+cabinPassenger()+at(131,-69,.51,person(true))+path('M107 -71h36v7h-36z','#523d32')+at(13,-22,1,`<g class="${mode==='broken'?'broken':''}">${wheel()}</g>`)+at(122,-21,.9,wheel())+'</g>');
 }
 function room(escaped){
  const door=(x,c,open)=>at(x,395,1,path('M0 0v-217q54 -18 108 0V0z','#594530')+path('M7 0v-210q47 -15 94 0V0z',open?'#a2b47d':c)+ (open?'':repeat(5,i=>line(`M${12+i*18} -209v208`,'#8e6647',2))+line('M12 -182h81M12 -40h81','#795a3e',8)+ellipse(83,-96,5,5,'#ecc783')));

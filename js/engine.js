@@ -21,9 +21,10 @@ function render(){
  clearChallenge();const step=current.steps[index];
  el('art').innerHTML=art(step.art,step.mode);el('stage').classList.toggle('has-challenge',!!step.challenge);
  el('tag').innerHTML=icon('book')+'Chapter '+current.id+'<i></i>'+current.title;
- narration(step,next);progress(save.completedScenes,current.id);speak(step.text);
+ narration(step,next);progress(save.completedScenes,current.id);voiceCurrent();
  if(step.sfx)sound(step.sfx);if(step.challenge)challenge(step.challenge,next);
 }
+export function voiceCurrent(){if(current)speak(current.id,index)}
 export function freeze(value){el('stage').classList.toggle('paused',value);quiet(value)}
 export function pause(){
  if(!current||el('dialog').open)return;freeze(true);

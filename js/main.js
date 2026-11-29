@@ -1,6 +1,6 @@
 import {el,icon,button,modal,progress} from './ui.js';
 import {art} from './art.js';
-import {play,stop,scenes,configure,current,pause,freeze} from './engine.js';
+import {play,stop,scenes,configure,current,pause,freeze,voiceCurrent} from './engine.js';
 import {save,reset,persist} from './save.js';
 import {unlock,sound,sync,silenceVoice} from './audio.js';
 const close=()=>{if(el('dialog').open)el('dialog').close()};
@@ -17,7 +17,7 @@ function settings(){
  if(current)freeze(true);
  modal('Sound Settings',body=>{
   for(const [key,label] of [['music','Music'],['sfx','Sound effects (SFX)'],['voice','Voice narration']]){
-   const b=button(label,()=>{save.settings[key]=!save.settings[key];persist();paint();sync();if(key==='voice'&&!save.settings.voice)silenceVoice()},key==='music'?'book':'sound','toggle');
+   const b=button(label,()=>{save.settings[key]=!save.settings[key];persist();paint();sync();if(key==='voice'){if(save.settings.voice)voiceCurrent();else silenceVoice()}},key==='music'?'book':'sound','toggle');
    function paint(){b.setAttribute('role','switch');b.setAttribute('aria-checked',save.settings[key]);b.dataset.state=save.settings[key]?'On':'Off'}paint();body.append(b);
   }
   if(!current){const r=button('Reset progress',()=>{body.replaceChildren();const p=document.createElement('p');p.textContent='Reset your completed chapters and start again?';body.append(p,button('Keep progress',()=>{close();menu()},'arrow'),button('Reset progress',()=>{reset();close();menu()},'resume'))},'resume','reset');body.append(r)}
@@ -34,6 +34,7 @@ function finish(){menu();modal('Scene complete',body=>{body.innerHTML='<p>You co
 configure(menu,finish);el('brand-icon').innerHTML=icon('book');el('sound').innerHTML=icon('sound');el('sound').onclick=settings;
 el('expand').innerHTML=icon('expand');el('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{document.body.classList.toggle('theater')}};
 el('pause').innerHTML=icon('pause');el('pause').onclick=pause;
-document.addEventListener('pointerdown',unlock,{once:true});document.addEventListener('click',e=>{unlock();if(e.target.closest('button'))sound('tap')},true);
+for(const event of ['pointerdown','touchend'])document.addEventListener(event,unlock,{capture:true,passive:true});
+document.addEventListener('click',e=>{unlock();if(e.target.closest('button'))sound('tap')},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current&&!el('dialog').open)pause()});
 menu();
