@@ -68,7 +68,11 @@ export function sync(){
 const silentWav='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
 
 export function unlock(){
- if(!voice)voice=new Audio(silentWav);
+ if(!voice){
+  voice=new Audio(silentWav);
+  // Missing narration leaves this page silent. The next page supplies a fresh src.
+  voice.addEventListener('error',()=>{});
+ }
  if(!voiceLine&&!voicePrimed){
   voice.play().then(()=>{voicePrimed=true}).catch(()=>{});
  }
@@ -96,6 +100,9 @@ export function sound(name){
  case 'knock':for(const d of [0,.22,.48])fx(170,.12,.24,'triangle',d,62);break;
  case 'wheel':fx(570,.13,.1,'sawtooth',0,46);fx(117,.17,.15,'triangle',.09,48);break;
  case 'horse':fx(570,.27,.065,'sawtooth',0,780);fx(770,.38,.06,'triangle',.24,190);break;
+ case 'water':for(const d of [0,.14,.39,.54])fx(380+d*300,.23,.035,'sine',d,180+d*90);break;
+ case 'quill':for(const d of [0,.09,.24])fx(840,.065,.023,'sawtooth',d,340);break;
+ case 'cheer':for(const [i,hz] of [330,415,494,660].entries())fx(hz,.28,.045,'triangle',i*.09,hz*1.1);break;
  case 'door':fx(190,.36,.06,'sawtooth',0,96);break;
  case 'chime':fx(523,.48);fx(784,.59,.07,'sine',.13);break;
  default:fx(420,.085,.045,'sine',0,540);

@@ -1,4 +1,5 @@
 import {el,icon,button,modal,progress} from './ui.js';
+import {finale} from './certificate.js';
 import {art} from './art.js';
 import {play,stop,scenes,configure,current,pause,freeze,voiceCurrent} from './engine.js';
 import {save,reset,persist} from './save.js';
@@ -23,14 +24,23 @@ function settings(){
   if(!current){const r=button('Reset progress',()=>{body.replaceChildren();const p=document.createElement('p');p.textContent='Reset your completed chapters and start again?';body.append(p,button('Keep progress',()=>{close();menu()},'arrow'),button('Reset progress',()=>{reset();close();menu()},'resume'))},'resume','reset');body.append(r)}
  },()=>freeze(false));
 }
-function help(){modal('How to Play',body=>{body.innerHTML='<ol><li>Choose Start Adventure to begin the story.</li><li>Read each page, then choose Continue. When a challenge appears, tap an object in the picture. You can always try again.</li><li>Finish a chapter to save it and unlock the next one. Use Chapter Selection to play it again.</li></ol><p class="note">Story dialogue is adapted for children.</p>';body.append(button('Got it',close,'check','primary'))})}
+function help(){modal('How to Play',body=>{body.innerHTML='<ol><li>Choose Start Adventure to begin the story.</li><li>Read each page, then choose Continue. When a challenge appears, tap an object, choose an answer, drag an item, or use the plus and minus buttons. You can always try again.</li><li>Finish a chapter to save it and unlock the next one. Use Chapter Selection to play it again.</li></ol><p class="note">Story dialogue is adapted for children.</p>';body.append(button('Got it',close,'check','primary'))})}
+function continueAdventure(){
+ const id=Math.min(save.unlockedScene,11);
+ if(save.completedScenes.length===11||scenes[id-1].comingSoon)chapterSelect();
+ else play(id);
+}
 function menu(){
  stop();el('stage').className='menu';el('art').innerHTML=art();el('tag').innerHTML=icon('book')+'Main Menu';
  el('screen').innerHTML=`<div class="menu-center">${bookArt}<h1 aria-label="53 Days - The Yud Tes Kislev Adventure"><span>53 Days</span></h1><div class="ribbon">The Yud Tes Kislev Adventure</div><p class="hebrew" lang="he" dir="rtl">י״ט כִּסְלֵו - רֹאשׁ הַשָּׁנָה לַחֲסִידוּת</p><nav aria-label="Adventure menu"></nav></div><div class="location">${icon('pin')} Russia · 1798 (5559)</div>`;
- const nav=el('screen').querySelector('nav');nav.append(button('Start Adventure',()=>play(1),'play','primary start'),button('Continue Adventure',()=>save.unlockedScene>2?chapterSelect():play(save.unlockedScene),'resume'),button('Chapter Selection',chapterSelect,'map'));
+ const nav=el('screen').querySelector('nav');nav.append(button('Start Adventure',()=>play(1),'play','primary start'),button('Continue Adventure',continueAdventure,'resume'),button('Chapter Selection',chapterSelect,'map'));
  const row=document.createElement('div');row.className='utility';row.append(button('Sound Settings',settings,'sound'),button('How to Play',help,'help'));nav.append(row);progress(save.completedScenes,save.unlockedScene);
 }
-function finish(){menu();modal('Scene complete',body=>{body.innerHTML='<p>You completed The Black Wagon. Your chapter progress is saved.</p>';body.append(button('Chapter Selection',chapterSelect,'map','primary'),button('Return to menu',close,'book'))})}
+function finish(){
+ stop();progress(save.completedScenes,11);
+ el('tag').textContent='';el('art').innerHTML=art('celebration');
+ sound('cheer');finale(()=>play(1),chapterSelect);
+}
 configure(menu,finish);el('brand-icon').innerHTML=icon('book');el('sound').innerHTML=icon('sound');el('sound').onclick=settings;
 el('expand').innerHTML=icon('expand');el('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{document.body.classList.toggle('theater')}};
 el('pause').innerHTML=icon('pause');el('pause').onclick=pause;

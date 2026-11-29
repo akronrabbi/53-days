@@ -1,5 +1,5 @@
 #!/workspace/53days/tools/tts-venv/bin/python
-"""Generate Scenes 1 and 2 narration with Kokoro and ffmpeg."""
+"""Generate scene and finale narration with Kokoro and ffmpeg."""
 import argparse
 import json
 from pathlib import Path
@@ -32,11 +32,10 @@ def normalize_stress(ipa):
 def scene_lines():
     # Evaluate the same data modules as the game, including JS escapes and constants.
     extract = """
-    import {readFileSync} from 'node:fs';
     const lines = [];
     for (const file of process.argv.slice(1)) {
-      const src = readFileSync(file).toString('base64');
-      const {default: scene} = await import('data:text/javascript;base64,' + src);
+      const {default: scene} = await import('file://' + file);
+      if (!scene?.steps) continue;
       scene.steps.forEach((step, index) => {
         const words = [step.narration, step.dialogue].filter(x => typeof x === 'string' && x.trim());
         if (words.length !== 1) throw Error(file + ' invalid line ' + (index + 1));
@@ -45,9 +44,11 @@ def scene_lines():
     }
     console.log(JSON.stringify(lines));
     """
-    files = [SITE / "js/scenes" / f"{n:02}.js" for n in (1, 2)]
+    files = [SITE / "js/scenes" / f"{n:02}.js" for n in range(1, 12)]
     data = subprocess.check_output(["node", "--input-type=module", "-e", extract, *files])
-    return json.loads(data)
+    lines = json.loads(data)
+    lines.append([12, 1, "Mazel Tov! You have completed the Yud Tes Kislev Adventure! You have learned the story of the Alter Rebbe's imprisonment, his miraculous liberation and the importance of spreading Chassidus."])
+    return lines
 
 
 def pronunciation(mapping):
@@ -83,6 +84,8 @@ def main():
     parser.add_argument("--out-dir", type=Path, default=SITE / "audio/narration")
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--bitrate", default="48k")
+    parser.add_argument("--overwrite", action="store_true",
+                        help="Regenerate clips that already exist")
     args = parser.parse_args()
     out = args.out_dir.resolve()
     if not out.is_relative_to(SITE):
@@ -98,6 +101,9 @@ def main():
         work = Path(temp)
         for scene, number, line in lines:
             dest = out / f"s{scene:02}-line{number:02}.mp3"
+            if dest.exists() and not args.overwrite:
+                print("skip", dest, flush=True)
+                continue
             chunks = [audio for _, _, audio in pipeline(pronounce(line), voice=args.voice)]
             if not chunks:
                 raise ValueError(f"No audio generated for {dest.name}")

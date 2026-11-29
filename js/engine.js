@@ -1,5 +1,5 @@
 import {art} from './art.js';
-import {el,icon,progress,narration,pauseOverlay} from './ui.js';
+import {el,icon,progress,narration,pauseOverlay,storyText} from './ui.js';
 import {clearChallenge,challenge} from './challenge.js';
 import {save,complete} from './save.js';
 import {sound,speak,quiet,silenceVoice} from './audio.js';
@@ -15,11 +15,22 @@ export function play(n){
 function next(){
  if(!current||el('dialog').open)return;
  if(++index<current.steps.length){render();return}
- complete(current.id);sound('chime');if(current.id===1)play(2);else onFinish();
+ complete(current.id);sound('chime');
+ const following=scenes[current.id];
+ if(following&&!following.comingSoon)play(following.id);else onFinish(current);
 }
 function render(){
  clearChallenge();const step=current.steps[index];
- el('art').innerHTML=art(step.art,step.mode);el('stage').classList.toggle('has-challenge',!!step.challenge);
+ el('art').innerHTML=art(step.art,step.mode);
+ if(step.banner){
+  const banner=document.createElement('div');banner.className='scene-banner';
+  banner.lang='he';banner.dir='rtl';banner.textContent=step.banner;el('art').append(banner);
+ }
+ if(step.calendar){
+  const date=document.createElement('div');date.className='calendar-page';
+  date.append(storyText(step.calendar));el('art').append(date);
+ }
+ el('stage').classList.toggle('has-challenge',!!step.challenge);
  el('tag').innerHTML=icon('book')+'Chapter '+current.id+'<i></i>'+current.title;
  narration(step,next);progress(save.completedScenes,current.id);voiceCurrent();
  if(step.sfx)sound(step.sfx);if(step.challenge)challenge(step.challenge,next);

@@ -19,20 +19,29 @@ export function progress(completed,current){
  el('journey-title').innerHTML=icon('map')+'Your journey';el('count').textContent=completed.length+' of 11 chapters complete';
  el('steps').innerHTML=Array.from({length:11},(_,i)=>`<span aria-label="Chapter ${i+1}${completed.includes(i+1)?', complete':''}" class="${completed.includes(i+1)?'done':i+1===current?'current':''}">${completed.includes(i+1)?icon('check'):i+1}</span>`).join('');
 }
+export function storyText(value){
+ const fragment=document.createDocumentFragment();
+ for(const part of value.split(/([\u0590-\u05FF]+(?:[ \t]+[\u0590-\u05FF]+)*)/u)){
+  if(!/[\u0590-\u05FF]/u.test(part)){fragment.append(part);continue}
+  const span=document.createElement('span');span.lang='he';span.dir='rtl';span.textContent=part;fragment.append(span);
+ }
+ return fragment;
+}
 export function narration(step,next){
  if(step.dialogue){
   const layer=document.createElement('div');layer.className='dialogue-layer';
   const bubble=document.createElement('p');bubble.className='dialogue-bubble';
   layer.style.setProperty('--speaker-x',step.bubble.x+'%');
+  layer.style.setProperty('--stage-x',step.bubble.x+'cqw');
   layer.style.setProperty('--speaker-y',step.bubble.y+'%');
   const speaker=document.createElement('span');speaker.className='sr-only';speaker.textContent=step.speaker+' says, ';
-  bubble.append(speaker,step.dialogue);layer.append(bubble);
+  bubble.append(speaker,storyText(step.dialogue));layer.append(bubble);
   el('screen').replaceChildren(layer,button('Continue',next,'arrow','dialogue-next'));
   return;
  }
  const panel=document.createElement('article');panel.className='narration';
  const label=document.createElement('strong');label.innerHTML=icon(step.challenge?'map':'book')+(step.challenge?'Your challenge':'Story');
- const p=document.createElement('p');p.textContent=step.narration;panel.append(label,p);
+ const p=document.createElement('p');p.append(storyText(step.narration));panel.append(label,p);
  if(step.challenge){const hint=document.createElement('small');hint.id='hint';hint.setAttribute('role','status');panel.append(hint);}
  else panel.append(button(step.next||'Continue',next,'arrow','next'));
  el('screen').replaceChildren(panel);
@@ -40,7 +49,7 @@ export function narration(step,next){
 export function modal(title,fill,onClose){
  const d=el('dialog');if(d.open)d.close();
  d.innerHTML='<div class="modal-head"><h2 id="modal-title"></h2></div><div class="modal-body"></div>';d.setAttribute('aria-labelledby','modal-title');d.querySelector('h2').textContent=title;
- const cross=button('Close',()=>d.close(),'close','icon-only');d.firstChild.append(cross);fill(d.lastChild);d.onclose=()=>{if(!d.open)onClose?.()};d.showModal();
+ const cross=button('Close',()=>d.close(),'close','icon-only');cross.setAttribute('aria-label','Close');d.firstChild.append(cross);fill(d.lastChild);d.onclose=()=>{if(!d.open)onClose?.()};d.showModal();
 }
 export function pauseOverlay(resume,restart,leave){
  modal('Adventure paused',body=>body.append(button('Resume',()=>el('dialog').close(),'play','primary'),button('Restart scene',restart,'resume'),button('Return to menu',leave,'book')),resume);
