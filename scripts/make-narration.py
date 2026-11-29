@@ -12,6 +12,21 @@ SITE = Path(__file__).resolve().parents[1]
 SAMPLE_RATE = 24000
 DIPHTHONGS = {"ɔɪ": "Y", "eɪ": "A", "aɪ": "I", "oʊ": "O", "aʊ": "W"}
 CONSONANTS = str.maketrans({"χ": "kh", "x": "kh", "r": "ɹ", "g": "ɡ"})
+VOWELS = frozenset("AIOQWYaiuæɑɒɔəɛɜɪʊʌᵻ")
+
+
+def normalize_stress(ipa):
+    result = []
+    pending = []
+    for char in ipa:
+        if char in "ˈˌ":
+            pending.append(char)
+            continue
+        if char in VOWELS:
+            result.extend(pending)
+            pending.clear()
+        result.append(char)
+    return "".join(result)
 
 
 def scene_lines():
@@ -42,7 +57,7 @@ def pronunciation(mapping):
     for phrase, ipa in mapping.items():
         for original, phoneme in DIPHTHONGS.items():
             ipa = ipa.replace(original, phoneme)
-        ipa = ipa.translate(CONSONANTS)
+        ipa = normalize_stress(ipa.translate(CONSONANTS))
         unsupported = set(ipa) - US_VOCAB - {" "}
         if unsupported or not ipa.strip():
             raise ValueError(f"Invalid US phonemes for {phrase!r}: {ipa!r}")
