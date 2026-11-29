@@ -11,7 +11,7 @@ SITE = Path(__file__).resolve().parents[1]
 # The legacy Piper voice and respelling map remain available as a manual fallback.
 SAMPLE_RATE = 24000
 DIPHTHONGS = {"ɔɪ": "Y", "eɪ": "A", "aɪ": "I", "oʊ": "O", "aʊ": "W"}
-CONSONANTS = str.maketrans({"χ": "h", "x": "h", "r": "ɹ", "g": "ɡ"})
+CONSONANTS = str.maketrans({"χ": "kh", "x": "kh", "r": "ɹ", "g": "ɡ"})
 
 
 def scene_lines():
@@ -62,7 +62,7 @@ def pronunciation(mapping):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--voice", default="am_adam")
+    parser.add_argument("--voice", default="am_michael")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--map", type=Path, default=SITE / "narration-ipa.json")
     parser.add_argument("--out-dir", type=Path, default=SITE / "audio/narration")

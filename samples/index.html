@@ -7,9 +7,10 @@
   <style>
     body{font:18px/1.45 Georgia,serif;max-width:40rem;margin:2rem auto;padding:0 1rem;color:#2b2a26;background:#faf7f0}
     h1{font-size:1.6rem}
-    p,li{margin:.6rem 0}
+    h2{font-size:1.2rem;margin-top:2rem}
+    p{margin:.6rem 0}
     .card{border:1px solid #c9b48a;border-radius:12px;padding:1rem 1.1rem;margin:1rem 0;background:#fffdf7}
-    .winner{border-color:#3b6b4f;background:#f3f8f3}
+    .featured{border-color:#3b6b4f;background:#f3f8f3}
     .label{font-weight:700;margin:0 0 .35rem}
     .note{font-size:.95rem;color:#5a564c}
     audio{width:100%;margin-top:.4rem}
@@ -17,30 +18,37 @@
 </head>
 <body>
   <h1>53 Days - Narration voice samples</h1>
-  <p>Each clip reads the same test sentence, with Hebrew and Yiddish words forced to Chabad Ashkenazi pronunciations (SHAH-bis, ALL-ter REB-beh, khah-SEE-dis, and so on).</p>
-  <p class="note">The sentence is: “On Shabbos, the Alter Rebbe taught Chassidus. Simchas Torah, Kiddush Levana, Motzei Shabbos, a niggun, Yud Tes Kislev, the Chassidim, tzedakah, Tehillim, Mazel Tov.”</p>
+  <p>The game now uses Kokoro <b>am_michael</b>, with Moshe's Chabad Ashkenazi spellings.</p>
 
-  <div class="card winner">
-    <p class="label">Option A (chosen) - Kokoro, voice am_adam</p>
-    <p class="note">Open-source male voice with explicit IPA for each Hebrew or Yiddish word. Kokoro cannot make a “kh” sound, so “ch” in Chassidus is an “h.”</p>
-    <audio controls src="./option-a-kokoro.mp3"></audio>
+  <div class="card featured">
+    <p class="label">am_michael - Moshe's 11 words</p>
+    <p class="note">Shabbos, Alter Rebbe, Chassidus, Simchas Torah, Kiddush Levana, Motzei, niggun, Yud Tes Kislev, Chassidim, tzedakah, Tehillim.</p>
+    <audio controls src="./michael-words.mp3"></audio>
   </div>
 
+  <div class="card featured">
+    <p class="label">am_michael - test sentence</p>
+    <p class="note">The same words in a full sentence.</p>
+    <audio controls src="./michael-sentence.mp3"></audio>
+  </div>
+
+  <h2>Earlier options</h2>
+  <p class="note">These are the earlier comparison clips, kept so you can hear the difference.</p>
+
   <div class="card">
-    <p class="label">Option A alternate - Kokoro, voice am_michael</p>
-    <p class="note">Same engine and IPA, different male voice. A little slower. We preferred Adam as clearer on the test words.</p>
+    <p class="label">Earlier - Kokoro am_adam (previous default)</p>
+    <audio controls src="./option-a-kokoro-adam.mp3"></audio>
+  </div>
+  <div class="card">
+    <p class="label">Earlier - Kokoro am_michael (old IPA, before Moshe's spellings)</p>
     <audio controls src="./option-a-kokoro-michael.mp3"></audio>
   </div>
-
   <div class="card">
-    <p class="label">Option B - Piper Ryan with IPA phonemes</p>
-    <p class="note">The earlier Ryan voice, but fed hand-written IPA instead of English spellings. This came out garbled, so we did not use it.</p>
+    <p class="label">Earlier - Piper Ryan with IPA phonemes</p>
     <audio controls src="./option-b-piper.mp3"></audio>
   </div>
-
   <div class="card">
-    <p class="label">Option B retry - eSpeak NG with phonemes</p>
-    <p class="note">A second phoneme attempt. It can make a “kh” sound, but the voice is less natural and some words dropped.</p>
+    <p class="label">Earlier - eSpeak NG with phonemes</p>
     <audio controls src="./option-b-espeak.mp3"></audio>
   </div>
 </body>
